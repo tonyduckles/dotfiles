@@ -79,6 +79,7 @@ PATH="/usr/local/bin:$PATH"
 # use $HOME specific bin and sbin
 path_start="$path_start:$HOME/bin"
 test -d "$HOME/sbin" && path_start="$path_start:$HOME/sbin"
+test -d "$HOME/.local/bin" && path_start="$path_start:$HOME/.local/bin"
 
 # macOS homebrew
 if [ -x "/opt/homebrew/bin/brew" ]; then

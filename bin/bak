@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+#
+# bak: back up files as FILE.bak.<YYYYmmdd-HHMMSS>, using each file's
+# last-modified time for the timestamp.
+#
+# Usage: bak FILE...
+
+set -euo pipefail
+
+if [[ $# -eq 0 ]]; then
+  echo "Usage: $(basename "$0") FILE..." >&2
+  exit 1
+fi
+
+rc=0
+for f in "$@"; do
+  if [[ ! -f $f ]]; then
+    echo "$(basename "$0"): not a regular file: $f" >&2
+    rc=1
+    continue
+  fi
+  dest="$f.bak.$(date -r "$f" +%Y%m%d-%H%M%S)"
+  if [[ -e $dest ]]; then
+    echo "$(basename "$0"): already exists, skipping: $dest" >&2
+    rc=1
+    continue
+  fi
+  cp -p -- "$f" "$dest"
+  echo "$dest"
+done
+exit $rc

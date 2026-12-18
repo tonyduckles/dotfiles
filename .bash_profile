@@ -18,8 +18,13 @@ test -n "$keychain" && \
   test -f ~/.ssh/id_rsa && ids="$ids id_rsa"
   test -f ~/.ssh/id_ed25519 && ids="$ids id_ed25519"
   if [ -n "$ids" ]; then
-    eval `$keychain -q $ids`
-    source ~/.keychain/`hostname`-sh > /dev/null
+    # keychain is slow (~100ms), so reuse its cached agent if that agent is
+    # alive and has keys loaded; only fall back to keychain otherwise.
+    source ~/.keychain/$HOSTNAME-sh > /dev/null 2>&1
+    if ! ssh-add -l > /dev/null 2>&1; then
+      eval `$keychain -q $ids`
+      source ~/.keychain/$HOSTNAME-sh > /dev/null
+    fi
   fi
   unset ids
 }
